@@ -5,7 +5,9 @@ from ml_model import (
     train_random_forest,
     evaluate_model,
     get_top_features,
-    save_model
+    save_model,
+    load_model,
+    evaluate_with_threshold
 )
 
 from report_generator import scan_urls_from_file, save_json_report, save_csv_report
@@ -83,6 +85,24 @@ def run_batch_scanner():
     except FileNotFoundError:
         print(f"Error: File '{filepath}' not found. Please check the file name.")
 
+def run_saved_model_inference():
+    print("\n--- Running Saved ML Model Inference (Threshold: 0.40) ---")
+    try:
+        model = load_model()
+        _, X_test, _, y_test = prepare_dataset()
+        results = evaluate_with_threshold(model, X_test, y_test, threshold=0.40)
+
+        print(f"Decision Threshold       : {results['threshold']}")
+        print(f"Accuracy                 : {results['accuracy'] * 100:.2f}%")
+        print(f"Precision                : {results['precision'] * 100:.2f}%")
+        print(f"Recall (Detection Rate)  : {results['recall'] * 100:.2f}%")
+        print(f"F1-Score                 : {results['f1_score'] * 100:.2f}%")
+        print(f"Missed Phishing (FN)     : {results['missed_phishing']}")
+        print(f"False Alarms (FP)        : {results['false_alarms']}")
+        print(f"Total Flagged Phishing   : {results['total_predicted_phishing']}")
+    except FileNotFoundError as e:
+        print(f"Error: {e}")
+
 if __name__ == "__main__":
     while True:
         print("\n=== CyberSecurity Analyzer Menu ===")
@@ -90,9 +110,10 @@ if __name__ == "__main__":
         print("2. Scan a Live URL (SSL + URL Features + Risk Score)")
         print("3. Train, Evaluate & Save ML Model (Random Forest)")
         print("4. Batch Scan URLs from File (Export JSON & CSV)")
-        print("5. Exit")
+        print("5. Run Saved ML Model Inference (Threshold 0.40)")
+        print("6. Exit")
 
-        choice = input("Select an option (1/2/3/4/5): ").strip()
+        choice = input("Select an option (1/2/3/4/5/6): ").strip()
         if choice == "1":
             run_preprocessing_pipeline()
         elif choice == "2":
@@ -102,7 +123,9 @@ if __name__ == "__main__":
         elif choice == "4":
             run_batch_scanner()
         elif choice == "5":
+            run_saved_model_inference()
+        elif choice == "6":
             print("Exiting CyberSecurity Analyzer. Stay safe!")
             break
         else:
-            print("Invalid choice. Please enter 1, 2, 3, 4, or 5.")
+            print("Invalid choice. Please enter 1, 2, 3, 4, 5, or 6.")

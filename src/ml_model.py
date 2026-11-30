@@ -46,6 +46,26 @@ def predict_with_threshold(model, X_data, threshold=OPTIMAL_THRESHOLD):
     probs = model.predict_proba(X_data)[:, 1]
     return (probs >= threshold).astype(int)
 
+def load_model(filepath='models/phishing_rf_model.joblib'):
+    if not os.path.exists(filepath):
+        raise FileNotFoundError(f"Model file not found at {filepath}. Please train the model first.")
+    return joblib.load(filepath)
+
+def evaluate_with_threshold(model, X_test, y_test, threshold=OPTIMAL_THRESHOLD):
+    preds = predict_with_threshold(model, X_test, threshold)
+    cm = confusion_matrix(y_test, preds)
+    return {
+        'threshold': threshold,
+        'accuracy': accuracy_score(y_test, preds),
+        'precision': precision_score(y_test, preds),
+        'recall': recall_score(y_test, preds),
+        'f1_score': f1_score(y_test, preds),
+        'missed_phishing': int(cm[1][0]),
+        'false_alarms': int(cm[0][1]),
+        'total_predicted_phishing': int(preds.sum())
+    }
+
+
 if __name__ == "__main__":
     print("1. Loading and cleaning dataset...")
     X_train, X_test, y_train, y_test = prepare_dataset()
