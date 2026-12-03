@@ -1,4 +1,5 @@
-from data_preprocessing import load_data, clean_and_split, remove_constant_features
+import argparse
+from url_utils import normalize_url
 from risk_analyzer import analyze_url_full
 from ml_model import (
     prepare_dataset,
@@ -9,81 +10,77 @@ from ml_model import (
     load_model,
     evaluate_with_threshold
 )
-
 from report_generator import scan_urls_from_file, save_json_report, save_csv_report
+
 
 def run_preprocessing_pipeline():
     print("\n--- Running Dataset Preprocessing Pipeline ---")
-    train_df, test_df = load_data('data/Training.parquet', 'data/Testing.parquet')
-    X_train, X_test, y_train, y_test = clean_and_split(train_df, test_df)
-    X_train, X_test, removed_cols = remove_constant_features(X_train, X_test)
+    X_train, X_test, y_train, y_test = prepare_dataset()
+    print(f"Training Samples: {X_train.shape[0]} | Features: {X_train.shape[1]}")
+    print(f"Testing Samples : {X_test.shape[0]} | Features: {X_test.shape[1]}")
+    print("Dataset preprocessing verified successfully.")
 
-    print("Removed constant columns:", removed_cols)
-    print("Count:", len(removed_cols))
-    print("Final X_train shape:", X_train.shape)
-    print("Final X_test shape:", X_test.shape)
 
-def run_live_url_scanner():
-    url = input("\nEnter a URL to analyze (e.g. google.com): ")
-    result = analyze_url_full(url)
-    risk = result['risk_assessment']
-    ssl_info = result['ssl_report']
+def run_live_url_scanner(url=None):
+    print("\n--- Live URL & SSL Security Scanner ---")
+    if not url:
+        url = input("Enter a URL to scan (e.g., https://www.google.com): ").strip()
+        url = normalize_url(url)
+    if not url:
+        print("Error: URL cannot be empty.")
+        return
 
-    print("\n" + "=" * 50)
-    print("URL:", result['url'])
-    print("Hostname:", result['url_features']['hostname'])
-    print("SSL Valid:", ssl_info['valid_ssl'])
-    if ssl_info['valid_ssl']:
-        print("SSL Issuer:", ssl_info['issuer'], "| Days Left:", ssl_info['days_left'])
-    print("Risk Score:", risk['score'], "/ 100")
-    print("Verdict:", risk['risk_level'])
+    report = analyze_url_full(url)
+    ssl_info = report["ssl_report"]
+    risk = report["risk_assessment"]
 
-    if risk['reasons']:
-        print("Detected Threats:")
-        for reason in risk['reasons']:
-            print("  -", reason)
-    else:
-        print("Detected Threats: None")
-    print("=" * 50)
+    print(f"\nTarget URL    : {report['url']}")
+    print(f"Hostname      : {report['url_features']['hostname']}")
+    print(f"Valid SSL     : {ssl_info['valid_ssl']}")
+    print(f"Issuer        : {ssl_info['issuer']}")
+    print(f"Days Left     : {ssl_info['days_left']}")
+    print(f"Risk Score    : {risk['score']}/100")
+    print(f"Verdict       : {risk['risk_level']}")
+    print("Detected Threats:")
+    for reason in risk["reasons"]:
+        print(f"  - {reason}")
+
 
 def run_ml_training_pipeline():
-    print("\n--- Training & Evaluating Phishing Detection AI Model ---")
+    print("\n--- Training & Evaluating Random Forest Model ---")
     X_train, X_test, y_train, y_test = prepare_dataset()
     model = train_random_forest(X_train, y_train)
-    results = evaluate_model(model, X_test, y_test)
+    metrics = evaluate_model(model, X_test, y_test)
+
+    print(f"Accuracy  : {metrics['accuracy'] * 100:.2f}%")
+    print(f"Precision : {metrics['precision'] * 100:.2f}%")
+    print(f"Recall    : {metrics['recall'] * 100:.2f}%")
+    print(f"F1-Score  : {metrics['f1_score'] * 100:.2f}%")
+
+    print("\nTop 10 Most Important Features:")
+    print(get_top_features(model, X_train.columns, top_n=10).to_string(index=False))
+
     saved_path = save_model(model)
-
-    print(f"Accuracy  : {results['accuracy'] * 100:.2f}%")
-    print(f"Precision : {results['precision'] * 100:.2f}%")
-    print(f"Recall    : {results['recall'] * 100:.2f}%")
-    print(f"F1-Score  : {results['f1_score'] * 100:.2f}%")
-
-    print("\nTop 5 Most Important Features:")
-    top_features = get_top_features(model, X_train.columns, top_n=5)
-    for rank, (name, score) in enumerate(top_features.items(), start=1):
-        print(f"  {rank}. {name}: {score * 100:.2f}%")
-
     print(f"\nModel saved to: {saved_path}")
 
 
-def run_batch_scanner():
-    filepath = input("\nEnter path to URLs file (default: urls.txt): ").strip()
+def run_batch_scanner(filepath=None):
+    print("\n--- Batch URL Scanner & Report Exporter ---")
     if not filepath:
-        filepath = "urls.txt"
-
+        filepath = input("Enter path to URL list file (default: urls.txt): ").strip() or "urls.txt"
     try:
         results = scan_urls_from_file(filepath)
         if not results:
-            print("The file is empty. No URLs to scan.")
+            print("No valid URLs found in the file.")
             return
-
         json_path = save_json_report(results)
         csv_path = save_csv_report(results)
-        print(f"\nBatch scan completed! Scanned {len(results)} URLs.")
+        print(f"Scanned {len(results)} URLs successfully.")
         print(f"JSON Report saved to: {json_path}")
         print(f"CSV Report saved to : {csv_path}")
-    except FileNotFoundError:
-        print(f"Error: File '{filepath}' not found. Please check the file name.")
+    except FileNotFoundError as e:
+        print(f"Error: {e}")
+
 
 def run_saved_model_inference():
     print("\n--- Running Saved ML Model Inference (Threshold: 0.40) ---")
@@ -103,9 +100,12 @@ def run_saved_model_inference():
     except FileNotFoundError as e:
         print(f"Error: {e}")
 
-if __name__ == "__main__":
+
+def interactive_menu():
     while True:
-        print("\n=== CyberSecurity Analyzer Menu ===")
+        print("\n" + "=" * 50)
+        print("      CyberSecurity Analyzer - Main Menu")
+        print("=" * 50)
         print("1. Run Dataset Preprocessing Pipeline")
         print("2. Scan a Live URL (SSL + URL Features + Risk Score)")
         print("3. Train, Evaluate & Save ML Model (Random Forest)")
@@ -129,3 +129,27 @@ if __name__ == "__main__":
             break
         else:
             print("Invalid choice. Please enter 1, 2, 3, 4, 5, or 6.")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Phishing URL Detection & SSL Security Analyzer CLI"
+    )
+    parser.add_argument("--url", type=str, help="Scan a single live URL directly")
+    parser.add_argument("--batch", type=str, help="Batch scan URLs from a text file (e.g., urls.txt)")
+    parser.add_argument("--infer", action="store_true", help="Run saved ML model inference with 0.40 threshold")
+
+    args = parser.parse_args()
+
+    if args.url:
+        run_live_url_scanner(args.url)
+    elif args.batch:
+        run_batch_scanner(args.batch)
+    elif args.infer:
+        run_saved_model_inference()
+    else:
+        interactive_menu()
+
+
+if __name__ == "__main__":
+    main()
