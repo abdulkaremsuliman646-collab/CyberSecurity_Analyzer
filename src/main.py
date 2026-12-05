@@ -25,13 +25,14 @@ def run_live_url_scanner(url=None):
     print("\n--- Live URL & SSL Security Scanner ---")
     if not url:
         url = input("Enter a URL to scan (e.g., https://www.google.com): ").strip()
-        url = normalize_url(url)
+    url = normalize_url(url)
     if not url:
         print("Error: URL cannot be empty.")
         return
 
     report = analyze_url_full(url)
     ssl_info = report["ssl_report"]
+    net_info = report["network_intel"]
     risk = report["risk_assessment"]
 
     print(f"\nTarget URL    : {report['url']}")
@@ -39,9 +40,11 @@ def run_live_url_scanner(url=None):
     print(f"Valid SSL     : {ssl_info['valid_ssl']}")
     print(f"Issuer        : {ssl_info['issuer']}")
     print(f"Days Left     : {ssl_info['days_left']}")
+    print(f"Valid DNS     : {net_info['has_valid_dns']}")
+    print(f"Domain Age    : {net_info['domain_age_days']} days")
+    print(f"Redirects     : {net_info['redirect_count']}")
     print(f"Risk Score    : {risk['score']}/100")
     print(f"Verdict       : {risk['risk_level']}")
-    print("Detected Threats:")
     for reason in risk["reasons"]:
         print(f"  - {reason}")
 

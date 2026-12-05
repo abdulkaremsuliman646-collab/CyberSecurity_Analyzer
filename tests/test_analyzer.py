@@ -12,10 +12,13 @@ from risk_analyzer import analyze_url_full, calculate_risk_score
 from report_generator import scan_urls_from_file, save_json_report, save_csv_report
 from ml_model import load_model, predict_with_threshold
 from url_feature_extractor import has_ip_address, find_suspicious_keywords, extract_url_features
-
+from network_intel import is_ip_address
 
 class TestCyberSecurityAnalyzer(unittest.TestCase):
 
+
+
+    
     def test_suspicious_url_detection(self):
         result = analyze_url_full("http://192.168.1.50/login-verify-account")
         self.assertEqual(result["url_features"]["hostname"], "192.168.1.50")
@@ -99,10 +102,41 @@ class TestCyberSecurityAnalyzer(unittest.TestCase):
         self.assertGreater(assessment["score"], 0)
         self.assertGreater(len(assessment["reasons"]), 0)
 
-def test_url_normalization(self):
+    def test_url_normalization(self):
         self.assertEqual(normalize_url("  google.com  "), "https://google.com")
         self.assertEqual(normalize_url("http://example.com"), "http://example.com")
         self.assertEqual(normalize_url("   "), "")
 
+    def test_is_ip_address(self):
+        self.assertTrue(is_ip_address("192.168.1.10"))
+        self.assertFalse(is_ip_address("www.google.com"))
+        self.assertFalse(is_ip_address(""))
+
+    def test_network_intel_risk_scoring(self):
+        clean_url_features = {
+            "uses_https": True,
+            "has_ip": False,
+            "has_at_symbol": False,
+            "url_length": 25,
+            "digit_ratio": 0.0,
+            "subdomain_count": 1,
+            "suspicious_keywords_count": 0,
+            "suspicious_keywords": []
+        }
+        clean_ssl = {"valid_ssl": True, "days_left": 90}
+        risky_network = {
+            "has_valid_dns": False,
+            "domain_age_days": 5,
+            "redirect_count": 3
+        }
+
+        result = calculate_risk_score(clean_url_features, clean_ssl, risky_network)
+
+        self.assertEqual(result["score"], 60)
+        self.assertEqual(result["risk_level"], "HIGH RISK (PHISHING)")
+        
+    def test_find_suspicious_keywords(self):
+        self.assertEqual(find_suspicious_keywords("https://LOGIN.bank-test.com"), ['login', 'bank'])
+        self.assertEqual(find_suspicious_keywords("https://www.google.com"), [])
 if __name__ == "__main__":
     unittest.main()

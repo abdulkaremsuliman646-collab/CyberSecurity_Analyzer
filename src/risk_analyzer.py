@@ -1,7 +1,7 @@
 from ssl_analyzer import analyze_ssl
 from url_feature_extractor import extract_url_features
-
-def calculate_risk_score(url_features, ssl_report):
+from network_intel import analyze_network_intel
+def calculate_risk_score(url_features, ssl_report, network_intel=None):
     score = 0
     reasons = []
 
@@ -47,7 +47,20 @@ def calculate_risk_score(url_features, ssl_report):
         words_text = ", ".join(url_features['suspicious_keywords'])
         reasons.append("Suspicious keyword found: " + words_text)
 
+    if network_intel:
+        if not network_intel['has_valid_dns'] and not url_features['has_ip']:
+            score += 20
+            reasons.append("No valid DNS records found")
 
+        if network_intel['domain_age_days'] is not None and network_intel['domain_age_days'] < 30:
+            score += 25
+            reasons.append("Newly registered domain (less than 30 days old)")
+
+        if network_intel['redirect_count'] >= 2:
+            score += 15
+            reasons.append("Excessive redirects detected")
+
+     
     score = min(score, 100)
 
    
@@ -67,14 +80,23 @@ def calculate_risk_score(url_features, ssl_report):
 def analyze_url_full(url):
     url_features = extract_url_features(url)
     ssl_report = analyze_ssl(url)
-    risk_assessment = calculate_risk_score(url_features, ssl_report)
+    network_intel = analyze_network_intel(url)
+    risk_assessment = calculate_risk_score(url_features, ssl_report, network_intel)
 
     return {
         'url': url,
         'url_features': url_features,
         'ssl_report': ssl_report,
+        'network_intel': network_intel,
         'risk_assessment': risk_assessment
     }
+
+
+score =[15, 87, 45, 90]
+high_risks=[]
+for s in score:
+    if s >= 60:
+        high_risks.append(s)
 
 if __name__ == "__main__":
     test_urls = [
