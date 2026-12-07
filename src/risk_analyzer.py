@@ -1,10 +1,12 @@
 from ssl_analyzer import analyze_ssl
 from url_feature_extractor import extract_url_features
 from network_intel import analyze_network_intel
-def calculate_risk_score(url_features, ssl_report, network_intel=None):
+from live_ml import predict_url_ml
+
+
+def calculate_risk_score(url_features, ssl_report, network_intel=None, ml_prob=None):
     score = 0
     reasons = []
-
 
     if not ssl_report['valid_ssl']:
         score += 35
@@ -12,7 +14,6 @@ def calculate_risk_score(url_features, ssl_report, network_intel=None):
     elif ssl_report['days_left'] is not None and ssl_report['days_left'] < 15:
         score += 15
         reasons.append("SSL certificate expires very soon")
-
 
     if not url_features['uses_https']:
         score += 15
@@ -60,10 +61,17 @@ def calculate_risk_score(url_features, ssl_report, network_intel=None):
             score += 15
             reasons.append("Excessive redirects detected")
 
-     
+    if ml_prob is not None:
+        ai_percent = round(ml_prob * 100, 1)
+        if ml_prob >= 0.75:
+            score += 25
+            reasons.append(f"AI Model detected high phishing probability ({ai_percent}%)")
+        elif ml_prob >= 0.50:
+            score += 15
+            reasons.append(f"AI Model flagged URL as suspicious ({ai_percent}%)")
+
     score = min(score, 100)
 
-   
     if score >= 60:
         risk_level = "HIGH RISK (PHISHING)"
     elif score >= 30:
@@ -77,26 +85,25 @@ def calculate_risk_score(url_features, ssl_report, network_intel=None):
         'reasons': reasons
     }
 
+
 def analyze_url_full(url):
     url_features = extract_url_features(url)
     ssl_report = analyze_ssl(url)
     network_intel = analyze_network_intel(url)
-    risk_assessment = calculate_risk_score(url_features, ssl_report, network_intel)
+    ml_prob = predict_url_ml(url)
+    risk_assessment = calculate_risk_score(
+        url_features, ssl_report, network_intel, ml_prob=ml_prob
+    )
 
     return {
         'url': url,
         'url_features': url_features,
         'ssl_report': ssl_report,
         'network_intel': network_intel,
+        'ml_probability': round(ml_prob * 100, 2) if ml_prob is not None else None,
         'risk_assessment': risk_assessment
     }
 
-
-score =[15, 87, 45, 90]
-high_risks=[]
-for s in score:
-    if s >= 60:
-        high_risks.append(s)
 
 if __name__ == "__main__":
     test_urls = [
@@ -110,6 +117,7 @@ if __name__ == "__main__":
         risk = result['risk_assessment']
 
         print("URL:", result['url'])
+        print("  AI Phishing Prob:", result['ml_probability'], "%")
         print("  Risk Score:", risk['score'], "/ 100")
         print("  Verdict:", risk['risk_level'])
         if risk['reasons']:
