@@ -139,7 +139,7 @@ class TestCyberSecurityAnalyzer(unittest.TestCase):
         self.assertEqual(find_suspicious_keywords("https://LOGIN.bank-test.com"), ['login', 'bank'])
         self.assertEqual(find_suspicious_keywords("https://www.google.com"), [])
 
-        def test_hybrid_ml_risk_scoring(self):
+    def test_hybrid_ml_risk_scoring(self):
         clean_features = {
             "uses_https": True,
             "has_ip": False,
@@ -154,5 +154,6 @@ class TestCyberSecurityAnalyzer(unittest.TestCase):
         result = calculate_risk_score(clean_features, clean_ssl, ml_prob=0.85)
         self.assertEqual(result["score"], 25)
         self.assertTrue(any("AI Model" in r for r in result["reasons"]))
+
 if __name__ == "__main__":
     unittest.main()
