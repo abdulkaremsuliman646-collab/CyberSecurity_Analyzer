@@ -2,6 +2,9 @@ from ssl_analyzer import analyze_ssl
 from url_feature_extractor import extract_url_features
 from network_intel import analyze_network_intel
 from live_ml import predict_url_ml
+from logger_config import get_logger
+
+logger = get_logger("risk_analyzer")
 
 
 def calculate_risk_score(url_features, ssl_report, network_intel=None, ml_prob=None):
@@ -87,6 +90,7 @@ def calculate_risk_score(url_features, ssl_report, network_intel=None, ml_prob=N
 
 
 def analyze_url_full(url):
+    logger.info(f"Analyzing URL: {url}")
     url_features = extract_url_features(url)
     ssl_report = analyze_ssl(url)
     network_intel = analyze_network_intel(url)
@@ -94,13 +98,19 @@ def analyze_url_full(url):
     risk_assessment = calculate_risk_score(
         url_features, ssl_report, network_intel, ml_prob=ml_prob
     )
+    ml_prob_pct = round(ml_prob * 100, 2) if ml_prob is not None else None
+
+    logger.info(
+        f"Completed URL: {url} | Score: {risk_assessment['score']}/100 | "
+        f"Verdict: {risk_assessment['risk_level']} | AI Prob: {ml_prob_pct}%"
+    )
 
     return {
         'url': url,
         'url_features': url_features,
         'ssl_report': ssl_report,
         'network_intel': network_intel,
-        'ml_probability': round(ml_prob * 100, 2) if ml_prob is not None else None,
+        'ml_probability': ml_prob_pct,
         'risk_assessment': risk_assessment
     }
 

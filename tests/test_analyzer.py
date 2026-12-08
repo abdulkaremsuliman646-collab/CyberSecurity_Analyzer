@@ -154,6 +154,36 @@ class TestCyberSecurityAnalyzer(unittest.TestCase):
         result = calculate_risk_score(clean_features, clean_ssl, ml_prob=0.85)
         self.assertEqual(result["score"], 25)
         self.assertTrue(any("AI Model" in r for r in result["reasons"]))
+    def test_csv_report_includes_ai_and_network_fields(self):
+        import os
+        import tempfile
 
+        sample_results = [{
+            "url": "http://suspicious-bank-login.test",
+            "url_features": {"hostname": "suspicious-bank-login.test"},
+            "ssl_report": {"valid_ssl": False, "days_left": None},
+            "network_intel": {
+                "has_valid_dns": False,
+                "domain_age_days": 10,
+                "redirect_count": 3
+            },
+            "ml_probability": 88.5,
+            "risk_assessment": {
+                "score": 90,
+                "risk_level": "HIGH RISK (PHISHING)",
+                "reasons": ["AI Model detected high phishing probability (88.5%)"]
+            }
+        }]
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            csv_path = os.path.join(tmp_dir, "test_report.csv")
+            save_csv_report(sample_results, filepath=csv_path)
+            with open(csv_path, "r", encoding="utf-8") as f:
+                content = f.read()
+
+            self.assertIn("AI Phishing Prob (%)", content)
+            self.assertIn("88.5", content)
+            self.assertIn("Valid DNS", content)
+            self.assertIn("10", content)
 if __name__ == "__main__":
     unittest.main()

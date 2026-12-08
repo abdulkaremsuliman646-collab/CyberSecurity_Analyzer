@@ -1,0 +1,18 @@
+2026-12-08 16:38:08,638 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmp3f_5yjjs\test_report.csv
+2026-12-08 16:38:08,655 | INFO | report_generator | Saved JSON report to: C:\Users\karee\AppData\Local\Temp\tmpct2dcme1\test_report.json
+2026-12-08 16:38:08,656 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmpct2dcme1\test_report.csv
+2026-12-08 16:38:08,733 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
+2026-12-08 16:38:08,736 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
+2026-12-08 16:38:16,939 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%
+2026-12-08 16:40:59,255 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmpnjs02jdr\test_report.csv
+2026-12-08 16:40:59,261 | INFO | report_generator | Saved JSON report to: C:\Users\karee\AppData\Local\Temp\tmph6qd0akl\test_report.json
+2026-12-08 16:40:59,262 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmph6qd0akl\test_report.csv
+2026-12-08 16:40:59,308 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
+2026-12-08 16:40:59,309 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
+2026-12-08 16:41:07,482 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%
+2026-12-08 16:45:29,437 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmp1aekf_17\test_report.csv
+2026-12-08 16:45:29,458 | INFO | report_generator | Saved JSON report to: C:\Users\karee\AppData\Local\Temp\tmptydzt_wm\test_report.json
+2026-12-08 16:45:29,458 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmptydzt_wm\test_report.csv
+2026-12-08 16:45:29,526 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
+2026-12-08 16:45:29,528 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
+2026-12-08 16:45:37,724 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%
