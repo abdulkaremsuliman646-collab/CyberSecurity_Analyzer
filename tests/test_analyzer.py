@@ -185,5 +185,32 @@ class TestCyberSecurityAnalyzer(unittest.TestCase):
             self.assertIn("88.5", content)
             self.assertIn("Valid DNS", content)
             self.assertIn("10", content)
+
+    def test_api_endpoints(self):
+        from unittest.mock import patch
+        from fastapi.testclient import TestClient
+        from api import app
+
+        client = TestClient(app)
+
+        health_res = client.get("/health")
+        self.assertEqual(health_res.status_code, 200)
+        self.assertEqual(health_res.json()["status"], "ok")
+
+        empty_res = client.post("/analyze", json={"url": "   "})
+        self.assertEqual(empty_res.status_code, 400)
+
+        fake_report = {
+            "url": "https://example.com",
+            "risk_assessment": {"score": 0, "risk_level": "SAFE", "reasons": []}
+        }
+        with patch("api.analyze_url_full", return_value=fake_report):
+            single_res = client.post("/analyze", json={"url": "https://example.com"})
+            self.assertEqual(single_res.status_code, 200)
+            self.assertEqual(single_res.json()["risk_assessment"]["risk_level"], "SAFE")
+
+            batch_res = client.post("/analyze/batch", json={"urls": ["https://example.com", "https://test.com"]})
+            self.assertEqual(batch_res.status_code, 200)
+            self.assertEqual(batch_res.json()["count"], 2)
 if __name__ == "__main__":
     unittest.main()

@@ -16,3 +16,23 @@
 2026-12-08 16:45:29,526 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
 2026-12-08 16:45:29,528 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
 2026-12-08 16:45:37,724 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%
+2026-12-09 16:08:03,081 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmphp4syiov\test_report.csv
+2026-12-09 16:08:03,099 | INFO | report_generator | Saved JSON report to: C:\Users\karee\AppData\Local\Temp\tmpnz569j98\test_report.json
+2026-12-09 16:08:03,100 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmpnz569j98\test_report.csv
+2026-12-09 16:08:03,169 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
+2026-12-09 16:08:03,170 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
+2026-12-09 16:08:11,326 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%
+2026-12-09 16:12:07,601 | INFO | api | API /analyze request received for: https://example.com
+2026-12-09 16:12:07,608 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmpwgv8ekv7\test_report.csv
+2026-12-09 16:12:07,610 | INFO | report_generator | Saved JSON report to: C:\Users\karee\AppData\Local\Temp\tmp7kw3fadn\test_report.json
+2026-12-09 16:12:07,611 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmp7kw3fadn\test_report.csv
+2026-12-09 16:12:07,653 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
+2026-12-09 16:12:07,653 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
+2026-12-09 16:12:15,828 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%
+2026-12-09 16:12:25,317 | INFO | api | API /analyze request received for: https://example.com
+2026-12-09 16:12:25,324 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmphbgx3w_y\test_report.csv
+2026-12-09 16:12:25,346 | INFO | report_generator | Saved JSON report to: C:\Users\karee\AppData\Local\Temp\tmpf3rqr598\test_report.json
+2026-12-09 16:12:25,347 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmpf3rqr598\test_report.csv
+2026-12-09 16:12:25,389 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
+2026-12-09 16:12:25,390 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
+2026-12-09 16:12:33,540 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%
