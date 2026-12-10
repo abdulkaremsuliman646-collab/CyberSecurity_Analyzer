@@ -212,5 +212,13 @@ class TestCyberSecurityAnalyzer(unittest.TestCase):
             batch_res = client.post("/analyze/batch", json={"urls": ["https://example.com", "https://test.com"]})
             self.assertEqual(batch_res.status_code, 200)
             self.assertEqual(batch_res.json()["count"], 2)
+    def test_web_ui_endpoint(self):
+        from fastapi.testclient import TestClient
+        from api import app
+
+        client = TestClient(app)
+        res = client.get("/")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("Hybrid URL Security Analyzer", res.text)
 if __name__ == "__main__":
     unittest.main()

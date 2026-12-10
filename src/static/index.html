@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberSecurity Hybrid URL Analyzer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, sans-serif; }
+    body { background: #0b1120; color: #e2e8f0; min-height: 100vh; padding: 32px 16px; }
+    .container { max-width: 820px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 28px; }
+    .header h1 { font-size: 2rem; color: #38bdf8; margin-bottom: 8px; }
+    .header p { color: #94a3b8; font-size: 0.95rem; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px; margin-bottom: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    .input-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1; min-width: 240px; padding: 14px 16px; border-radius: 10px;
+      border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 1rem; outline: none;
+    }
+    input[type="text"]:focus { border-color: #38bdf8; }
+    button {
+      padding: 14px 24px; border: none; border-radius: 10px; background: #0284c7;
+      color: #fff; font-weight: 600; font-size: 1rem; cursor: pointer; transition: 0.2s;
+    }
+    button:hover { background: #0369a1; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    .samples { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.85rem; color: #94a3b8; }
+    .sample-btn {
+      background: #0f172a; border: 1px solid #334155; color: #cbd5e1;
+      padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;
+    }
+    .sample-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+    .hidden { display: none; }
+    .verdict-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .badge { padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.95rem; }
+    .badge.safe { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; }
+    .badge.suspicious { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .badge.high { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid #ef4444; }
+    .bar-bg { width: 100%; height: 12px; background: #0f172a; border-radius: 999px; overflow: hidden; margin: 10px 0 20px; }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.5s ease; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; }
+    .stat .label { font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; }
+    .stat .value { font-size: 1.15rem; font-weight: 700; color: #f8fafc; }
+    .threats h3 { font-size: 1rem; margin-bottom: 10px; color: #cbd5e1; }
+    .threats ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .threats li { background: #0f172a; border-left: 3px solid #f87171; padding: 10px 12px; border-radius: 6px; font-size: 0.92rem; }
+    .threats li.clean { border-left-color: #34d399; color: #34d399; }
+    .error-box { background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 12px; border-radius: 10px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🛡️ Hybrid URL Security Analyzer</h1>
+      <p>Rule-Based Engine + SSL & Network Intel + Live Machine Learning Phishing Detection</p>
+    </div>
+
+    <div class="card">
+      <div class="input-group">
+        <input id="urlInput" type="text" placeholder="Enter URL to scan (e.g. https://www.google.com)" />
+        <button id="scanBtn" onclick="scanUrl()">Scan URL</button>
+      </div>
+      <div class="samples">
+        <span>Quick test:</span>
+        <button class="sample-btn" onclick="fillUrl('https://www.google.com')">Safe (Google)</button>
+        <button class="sample-btn" onclick="fillUrl('https://wrong.host.badssl.com')">Bad SSL</button>
+        <button class="sample-btn" onclick="fillUrl('http://192.168.1.10/login-bank-verify-account-2026')">Phishing Pattern</button>
+      </div>
+      <div id="errorBox" class="error-box hidden"></div>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <div class="verdict-row">
+        <div>
+          <div style="font-size:0.85rem;color:#94a3b8;">Scanned Target</div>
+          <div id="targetUrl" style="font-weight:600;word-break:break-all;margin-top:2px;"></div>
+        </div>
+        <span id="verdictBadge" class="badge"></span>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+        <span>Overall Risk Score</span>
+        <strong id="scoreText">0 / 100</strong>
+      </div>
+      <div class="bar-bg"><div id="scoreBar" class="bar-fill"></div></div>
+
+      <div class="grid">
+        <div class="stat"><div class="label">AI Phishing Prob</div><div id="aiProb" class="value">-</div></div>
+        <div class="stat"><div class="label">SSL Certificate</div><div id="sslStatus" class="value">-</div></div>
+        <div class="stat"><div class="label">Valid DNS</div><div id="dnsStatus" class="value">-</div></div>
+        <div class="stat"><div class="label">Domain Age / Redirects</div><div id="netExtra" class="value">-</div></div>
+      </div>
+
+      <div class="threats">
+        <h3>Detected Findings</h3>
+        <ul id="reasonsList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function fillUrl(u) {
+      document.getElementById("urlInput").value = u;
+    }
+
+    async function scanUrl() {
+      const input = document.getElementById("urlInput");
+      const btn = document.getElementById("scanBtn");
+      const errorBox = document.getElementById("errorBox");
+      const resultCard = document.getElementById("resultCard");
+      const url = input.value.trim();
+
+      errorBox.classList.add("hidden");
+      if (!url) {
+        errorBox.textContent = "Please enter a valid URL first.";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Scanning...";
+
+      try {
+        const res = await fetch("/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Scan failed.");
+        renderResult(data);
+        resultCard.classList.remove("hidden");
+      } catch (err) {
+        errorBox.textContent = "Error: " + err.message;
+        errorBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Scan URL";
+      }
+    }
+
+    function renderResult(data) {
+      const risk = data.risk_assessment;
+      const ssl = data.ssl_report || {};
+      const net = data.network_intel || {};
+
+      document.getElementById("targetUrl").textContent = data.url;
+      document.getElementById("scoreText").textContent = `${risk.score} / 100`;
+
+      const badge = document.getElementById("verdictBadge");
+      const bar = document.getElementById("scoreBar");
+      badge.textContent = risk.risk_level;
+      bar.style.width = `${risk.score}%`;
+
+      if (risk.score >= 60) {
+        badge.className = "badge high";
+        bar.style.background = "#ef4444";
+      } else if (risk.score >= 30) {
+        badge.className = "badge suspicious";
+        bar.style.background = "#f59e0b";
+      } else {
+        badge.className = "badge safe";
+        bar.style.background = "#10b981";
+      }
+
+      document.getElementById("aiProb").textContent =
+        data.ml_probability !== null && data.ml_probability !== undefined ? `${data.ml_probability}%` : "N/A";
+      document.getElementById("sslStatus").textContent = ssl.valid_ssl ? "Valid ✅" : "Invalid ❌";
+      document.getElementById("dnsStatus").textContent = net.has_valid_dns ? "Valid ✅" : "No DNS ❌";
+
+      const ageText = net.domain_age_days !== null && net.domain_age_days !== undefined ? `${net.domain_age_days}d` : "N/A";
+      const redText = net.redirect_count !== undefined ? net.redirect_count : "N/A";
+      document.getElementById("netExtra").textContent = `${ageText} / ${redText} redir.`;
+
+      const list = document.getElementById("reasonsList");
+      list.innerHTML = "";
+      if (risk.reasons && risk.reasons.length > 0) {
+        risk.reasons.forEach(reason => {
+          const li = document.createElement("li");
+          li.textContent = reason;
+          list.appendChild(li);
+        });
+      } else {
+        const li = document.createElement("li");
+        li.className = "clean";
+        li.textContent = "No threats detected. URL appears safe.";
+        list.appendChild(li);
+      }
+    }
+
+    document.getElementById("urlInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") scanUrl();
+    });
+  </script>
+</body>
+</html>
