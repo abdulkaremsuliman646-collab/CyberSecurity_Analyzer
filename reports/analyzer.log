@@ -50,3 +50,16 @@
 2026-12-10 13:45:26,108 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
 2026-12-10 13:45:26,109 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
 2026-12-10 13:45:34,257 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%
+2026-12-10 13:46:44,870 | INFO | api | API /analyze request received for: https://wrong.host.badssl.com
+2026-12-10 13:46:44,870 | INFO | risk_analyzer | Analyzing URL: https://wrong.host.badssl.com
+2026-12-10 13:46:47,699 | INFO | risk_analyzer | Completed URL: https://wrong.host.badssl.com | Score: 35/100 | Verdict: SUSPICIOUS | AI Prob: 13.6%
+2026-12-10 13:46:51,778 | INFO | api | API /analyze request received for: http://192.168.1.10/login-bank-verify-account-2026
+2026-12-10 13:46:51,778 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.10/login-bank-verify-account-2026
+2026-12-10 13:46:59,879 | INFO | risk_analyzer | Completed URL: http://192.168.1.10/login-bank-verify-account-2026 | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 66.0%
+2026-12-11 14:34:00,204 | INFO | api | API /analyze request received for: https://example.com
+2026-12-11 14:34:00,212 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmp0h2p7o70\test_report.csv
+2026-12-11 14:34:00,228 | INFO | report_generator | Saved JSON report to: C:\Users\karee\AppData\Local\Temp\tmpkuvm9o77\test_report.json
+2026-12-11 14:34:00,229 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmpkuvm9o77\test_report.csv
+2026-12-11 14:34:00,321 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
+2026-12-11 14:34:00,322 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
+2026-12-11 14:34:08,469 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%
