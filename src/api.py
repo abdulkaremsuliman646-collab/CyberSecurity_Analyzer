@@ -1,7 +1,7 @@
 import os
 import sys
 from typing import List
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -14,12 +14,23 @@ from logger_config import get_logger
 
 logger = get_logger("api")
 STATIC_INDEX_PATH = os.path.join(CURRENT_DIR, "static", "index.html")
+MAX_URL_LENGTH = 2048
 
 app = FastAPI(
     title="CyberSecurity Hybrid URL Analyzer API",
     description="REST API combining Rule-Based Security, SSL/Network Intel, and Live ML Phishing Detection.",
-    version="1.1.0"
+    version="1.2.0"
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+    return response
 
 
 class SingleUrlRequest(BaseModel):
@@ -47,6 +58,8 @@ def analyze_single_url(payload: SingleUrlRequest):
     url = payload.url.strip()
     if not url:
         raise HTTPException(status_code=400, detail="URL cannot be empty.")
+    if len(url) > MAX_URL_LENGTH:
+        raise HTTPException(status_code=400, detail="URL exceeds maximum allowed length.")
     try:
         logger.info(f"API /analyze request received for: {url}")
         return analyze_url_full(url)
@@ -57,7 +70,7 @@ def analyze_single_url(payload: SingleUrlRequest):
 
 @app.post("/analyze/batch")
 def analyze_batch_urls(payload: BatchUrlRequest):
-    clean_urls = [u.strip() for u in payload.urls if u and u.strip()]
+    clean_urls = [u.strip() for u in payload.urls if u and u.strip() and len(u.strip()) <= MAX_URL_LENGTH]
     if not clean_urls:
         raise HTTPException(status_code=400, detail="At least one valid URL is required.")
     results = []

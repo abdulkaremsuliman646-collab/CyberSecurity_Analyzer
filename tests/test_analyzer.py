@@ -220,5 +220,15 @@ class TestCyberSecurityAnalyzer(unittest.TestCase):
         res = client.get("/")
         self.assertEqual(res.status_code, 200)
         self.assertIn("Hybrid URL Security Analyzer", res.text)
+def test_security_headers_middleware(self):
+        from fastapi.testclient import TestClient
+        from api import app
+
+        client = TestClient(app)
+        res = client.get("/health")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.headers.get("x-content-type-options"), "nosniff")
+        self.assertEqual(res.headers.get("x-frame-options"), "DENY")
+        self.assertEqual(res.headers.get("referrer-policy"), "no-referrer")
 if __name__ == "__main__":
     unittest.main()
