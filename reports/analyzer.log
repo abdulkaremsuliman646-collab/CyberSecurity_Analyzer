@@ -70,3 +70,17 @@
 2026-12-16 16:11:52,622 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
 2026-12-16 16:11:52,623 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
 2026-12-16 16:12:00,954 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%
+2026-12-18 12:20:33,384 | INFO | api | API /analyze request received for: https://example.com
+2026-12-18 12:20:33,392 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmpybv8mtzi\test_report.csv
+2026-12-18 12:20:33,415 | INFO | report_generator | Saved JSON report to: C:\Users\karee\AppData\Local\Temp\tmp2dvq_rhg\test_report.json
+2026-12-18 12:20:33,417 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmp2dvq_rhg\test_report.csv
+2026-12-18 12:20:33,490 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
+2026-12-18 12:20:33,491 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
+2026-12-18 12:20:41,830 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%
+2026-12-18 12:26:49,690 | INFO | api | API /analyze request received for: https://example.com
+2026-12-18 12:26:49,698 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmpxzbacwsd\test_report.csv
+2026-12-18 12:26:49,705 | INFO | report_generator | Saved JSON report to: C:\Users\karee\AppData\Local\Temp\tmpbltv_bw5\test_report.json
+2026-12-18 12:26:49,706 | INFO | report_generator | Saved CSV report to: C:\Users\karee\AppData\Local\Temp\tmpbltv_bw5\test_report.csv
+2026-12-18 12:26:49,754 | INFO | report_generator | Starting batch URL scan from file: not_found_file.txt
+2026-12-18 12:26:49,755 | INFO | risk_analyzer | Analyzing URL: http://192.168.1.50/login-verify-account
+2026-12-18 12:26:57,907 | INFO | risk_analyzer | Completed URL: http://192.168.1.50/login-verify-account | Score: 100/100 | Verdict: HIGH RISK (PHISHING) | AI Prob: 88.0%

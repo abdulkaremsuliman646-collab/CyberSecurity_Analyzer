@@ -230,5 +230,32 @@ def test_security_headers_middleware(self):
         self.assertEqual(res.headers.get("x-content-type-options"), "nosniff")
         self.assertEqual(res.headers.get("x-frame-options"), "DENY")
         self.assertEqual(res.headers.get("referrer-policy"), "no-referrer")
+
+def test_scan_history_endpoint(self):
+        from fastapi.testclient import TestClient
+        from api import app
+
+        client = TestClient(app)
+        res = client.get("/history")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertIn("count", data)
+        self.assertIn("history", data)
+        self.assertIsInstance(data["history"], list)
+def test_export_history_endpoints(self):
+        from fastapi.testclient import TestClient
+        from api import app
+
+        client = TestClient(app)
+        res_json = client.get("/export?format=json")
+        self.assertEqual(res_json.status_code, 200)
+        self.assertIn("history", res_json.json())
+
+        res_csv = client.get("/export?format=csv")
+        self.assertEqual(res_csv.status_code, 200)
+        self.assertIn("timestamp,url,score,risk_level,ml_probability", res_csv.text)
+
+        res_bad = client.get("/export?format=xml")
+        self.assertEqual(res_bad.status_code, 400)
 if __name__ == "__main__":
     unittest.main()

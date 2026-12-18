@@ -27,12 +27,12 @@
     .samples { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.85rem; color: #94a3b8; }
     .sample-btn {
       background: #0f172a; border: 1px solid #334155; color: #cbd5e1;
-      padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;
+      padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;
     }
     .sample-btn:hover { border-color: #38bdf8; color: #38bdf8; }
     .hidden { display: none; }
     .verdict-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-    .badge { padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.95rem; }
+    .badge { padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
     .badge.safe { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; }
     .badge.suspicious { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid #f59e0b; }
     .badge.high { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid #ef4444; }
@@ -42,11 +42,23 @@
     .stat { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; }
     .stat .label { font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; }
     .stat .value { font-size: 1.15rem; font-weight: 700; color: #f8fafc; }
-    .threats h3 { font-size: 1rem; margin-bottom: 10px; color: #cbd5e1; }
+    .threats h3, .history-header h3 { font-size: 1rem; color: #cbd5e1; }
+    .threats h3 { margin-bottom: 10px; }
     .threats ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
     .threats li { background: #0f172a; border-left: 3px solid #f87171; padding: 10px 12px; border-radius: 6px; font-size: 0.92rem; }
     .threats li.clean { border-left-color: #34d399; color: #34d399; }
     .error-box { background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 12px; border-radius: 10px; margin-top: 14px; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .history-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+    .history-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px 14px;
+    }
+    .history-url { font-size: 0.92rem; font-weight: 600; color: #e2e8f0; word-break: break-all; cursor: pointer; }
+    .history-url:hover { color: #38bdf8; }
+    .history-meta { font-size: 0.78rem; color: #94a3b8; margin-top: 4px; }
+    .empty-history { color: #64748b; font-size: 0.9rem; text-align: center; padding: 12px; }
   </style>
 </head>
 <body>
@@ -97,11 +109,35 @@
         <ul id="reasonsList"></ul>
       </div>
     </div>
+
+    <div class="card">
+      <div class="history-header">
+        <h3>🕒 Recent Scan History</h3>
+        <div class="history-actions">
+          <button class="sample-btn" onclick="exportHistory('json')">Export JSON</button>
+          <button class="sample-btn" onclick="exportHistory('csv')">Export CSV</button>
+          <button class="sample-btn" onclick="loadHistory()">Refresh</button>
+        </div>
+      </div>
+      <div id="historyList" class="history-list">
+        <div class="empty-history">No scans recorded yet.</div>
+      </div>
+    </div>
   </div>
 
   <script>
     function fillUrl(u) {
       document.getElementById("urlInput").value = u;
+    }
+
+    function exportHistory(format) {
+      window.location.href = `/export?format=${format}`;
+    }
+
+    function getBadgeClass(score) {
+      if (score >= 60) return "badge high";
+      if (score >= 30) return "badge suspicious";
+      return "badge safe";
     }
 
     async function scanUrl() {
@@ -131,6 +167,7 @@
         if (!res.ok) throw new Error(data.detail || "Scan failed.");
         renderResult(data);
         resultCard.classList.remove("hidden");
+        loadHistory();
       } catch (err) {
         errorBox.textContent = "Error: " + err.message;
         errorBox.classList.remove("hidden");
@@ -151,18 +188,9 @@
       const badge = document.getElementById("verdictBadge");
       const bar = document.getElementById("scoreBar");
       badge.textContent = risk.risk_level;
+      badge.className = getBadgeClass(risk.score);
       bar.style.width = `${risk.score}%`;
-
-      if (risk.score >= 60) {
-        badge.className = "badge high";
-        bar.style.background = "#ef4444";
-      } else if (risk.score >= 30) {
-        badge.className = "badge suspicious";
-        bar.style.background = "#f59e0b";
-      } else {
-        badge.className = "badge safe";
-        bar.style.background = "#10b981";
-      }
+      bar.style.background = risk.score >= 60 ? "#ef4444" : risk.score >= 30 ? "#f59e0b" : "#10b981";
 
       document.getElementById("aiProb").textContent =
         data.ml_probability !== null && data.ml_probability !== undefined ? `${data.ml_probability}%` : "N/A";
@@ -189,9 +217,52 @@
       }
     }
 
+    async function loadHistory() {
+      const container = document.getElementById("historyList");
+      try {
+        const res = await fetch("/history");
+        const data = await res.json();
+        if (!data.history || data.history.length === 0) {
+          container.innerHTML = '<div class="empty-history">No scans recorded yet.</div>';
+          return;
+        }
+        container.innerHTML = "";
+        data.history.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "history-item";
+
+          const left = document.createElement("div");
+          const urlDiv = document.createElement("div");
+          urlDiv.className = "history-url";
+          urlDiv.textContent = item.url;
+          urlDiv.onclick = () => fillUrl(item.url);
+
+          const metaDiv = document.createElement("div");
+          metaDiv.className = "history-meta";
+          const aiText = item.ml_probability !== null && item.ml_probability !== undefined ? `AI: ${item.ml_probability}%` : "AI: N/A";
+          metaDiv.textContent = `${item.timestamp} • Score: ${item.score}/100 • ${aiText}`;
+
+          left.appendChild(urlDiv);
+          left.appendChild(metaDiv);
+
+          const badge = document.createElement("span");
+          badge.className = getBadgeClass(item.score);
+          badge.textContent = item.risk_level;
+
+          row.appendChild(left);
+          row.appendChild(badge);
+          container.appendChild(row);
+        });
+      } catch (err) {
+        container.innerHTML = '<div class="empty-history">Could not load scan history.</div>';
+      }
+    }
+
     document.getElementById("urlInput").addEventListener("keypress", (e) => {
       if (e.key === "Enter") scanUrl();
     });
+
+    window.addEventListener("DOMContentLoaded", loadHistory);
   </script>
 </body>
 </html>
